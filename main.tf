@@ -81,3 +81,13 @@ output "public_ip" {
   description = "Public IPv4 address of the web server"
   value       = aws_instance.web.public_ip
 }
+
+output "public_dns" {
+  description = "Public DNS hostname of the web server"
+  value       = aws_instance.web.public_dns
+}
+
+output "availability_zone" {
+  description = "Availability zone hosting the EC2 instance"
+  value       = aws_instance.web.availability_zone
+}
