@@ -40,3 +40,26 @@ variable "key_name" {
     error_message = "Provide the name of an existing EC2 key pair."
   }
 }
+
+variable "instance_type" {
+  description = "EC2 instance type."
+  type        = string
+  default     = "t3.micro"
+}
+
+variable "root_volume_size" {
+  description = "Size of the encrypted root EBS volume in GB."
+  type        = number
+  default     = 8
+
+  validation {
+    condition     = var.root_volume_size >= 8
+    error_message = "Root volume size must be at least 8 GB."
+  }
+}
+
+variable "project_name" {
+  description = "Project name used in resource tags and names."
+  type        = string
+  default     = "terraform-learning"
+}
