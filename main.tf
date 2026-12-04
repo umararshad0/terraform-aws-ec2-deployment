@@ -48,15 +48,15 @@ output "security_group_id" {
   value       = aws_security_group.web.id
 }
 resource "aws_instance" "web" {
-  ami                         = var.ami_id
-  instance_type               = var.instance_type
-  subnet_id                   = var.subnet_id
-  vpc_security_group_ids      = [aws_security_group.web.id]
-  key_name                    = var.key_name
+  ami                    = var.ami_id
+  instance_type          = var.instance_type
+  subnet_id              = var.subnet_id
+  vpc_security_group_ids = [aws_security_group.web.id]
+  key_name               = var.key_name
 
   metadata_options {
-    http_endpoint               = \"enabled\"
-    http_tokens                 = \"required\"
+    http_endpoint               = "enabled"
+    http_tokens                 = "required"
     http_put_response_hop_limit = 1
   }
   associate_public_ip_address = true
