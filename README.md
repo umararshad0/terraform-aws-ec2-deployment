@@ -1,35 +1,107 @@
 # Terraform AWS EC2 Deployment
 
-A hands-on Infrastructure as Code project that provisions an AWS EC2 instance using Terraform. The project demonstrates configurable infrastructure, AWS security best practices, deployment outputs, and automated Terraform validation with GitHub Actions.
+An Infrastructure as Code project that provisions and configures AWS EC2 infrastructure using Terraform. The implementation demonstrates reusable configuration, network access controls, encrypted storage, EC2 metadata security, deployment outputs, and automated Terraform validation through GitHub Actions.
 
-## 1. Project Overview and Architecture
+## Problem Statement
 
-### Features
+Manually provisioning cloud infrastructure can lead to inconsistent configurations, difficult-to-reproduce deployments, and security settings that are easy to overlook.
 
-- Deploy an EC2 instance using Terraform
-- Configure AWS region, instance type, and root volume size
-- Restrict SSH access to a specific IPv4 address (`/32`)
-- Enforce IMDSv2 for EC2 instance metadata
-- Use an encrypted EBS root volume
-- Configure security group rules for SSH and HTTP
-- Display deployment details through Terraform outputs
-- Automatically validate Terraform configuration using GitHub Actions
+Infrastructure changes also need a reliable validation process before deployment.
 
-### Architecture
+## Solution
 
-The project deploys an EC2 instance into an existing AWS VPC and subnet.
+This project uses Terraform to define and provision an AWS EC2 instance and its associated security group.
 
-![Architecture Diagram](docs/architecture.png)
+The configuration provides:
 
-### Deployment Screenshots
+- Configurable AWS region and EC2 instance type.
+- Existing VPC and subnet integration.
+- SSH access restricted to a specified IPv4 address using `/32`.
+- Public HTTP access for the web server demonstration.
+- Enforced EC2 Instance Metadata Service Version 2 (IMDSv2).
+- Encrypted EBS root volume.
+- Configurable root volume size.
+- Terraform outputs for deployed infrastructure details.
+- GitHub Actions validation for Terraform configuration.
+
+## Architecture
+
+![Terraform AWS EC2 Deployment Architecture](docs/architecture.png)
+
+The project deploys an EC2 instance into an existing AWS VPC and public subnet.
+
+The subnet must have a route to an attached Internet Gateway to support public internet connectivity.
+
+### Infrastructure Components
+
+| Component | Responsibility |
+|---|---|
+| AWS VPC | Existing virtual network |
+| Public Subnet | Existing subnet hosting the EC2 instance |
+| Internet Gateway | Provides internet connectivity |
+| Route Table | Routes internet-bound traffic through the Internet Gateway |
+| EC2 Instance | Hosts the deployed web server |
+| Security Group | Controls inbound and outbound instance traffic |
+| EBS Root Volume | Provides encrypted persistent root storage |
+| Terraform | Defines and manages provisioned infrastructure |
+| GitHub Actions | Validates Terraform configuration |
+
+## Deployment Screenshots
 
 | Description | Screenshot |
 |---|---|
-| Terraform deployment output | `docs/screenshots/terraform-output.png` |
-| Terraform running | `docs/screenshots/terraform-running.png` |
-| Live website | `docs/screenshots/live-website.png` |
+| Terraform deployment output | ![Terraform deployment output](docs/screenshots/terraform-output.png) |
+| Terraform running | ![Terraform running](docs/screenshots/terraform-running.png) |
+| Live website | ![Live website](docs/screenshots/live-website.png) |
 
-### Repository Structure
+## Features
+
+### Infrastructure Provisioning
+
+- EC2 instance provisioning through Terraform.
+- Configurable AWS region.
+- Configurable AMI and instance type.
+- Existing VPC and subnet integration.
+- Existing EC2 key pair integration.
+- Resource tagging through project configuration.
+
+### Network Security
+
+- SSH access restricted to a specific IPv4 address using `/32`.
+- HTTP access through port 80.
+- Configurable security group rules.
+- Outbound IPv4 traffic permitted by the configured security group.
+
+### EC2 Security
+
+- IMDSv2 enforced for instance metadata access.
+- Encrypted EBS root volume.
+- Configurable root volume size.
+
+### Deployment Automation
+
+- Terraform variables and outputs.
+- Infrastructure change previews through `terraform plan`.
+- Deployment through `terraform apply`.
+- Infrastructure removal through `terraform destroy`.
+- Automated formatting and validation through GitHub Actions.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Terraform | Infrastructure as Code |
+| AWS EC2 | Compute infrastructure |
+| AWS VPC | Network environment |
+| AWS Security Groups | Instance traffic controls |
+| Amazon EBS | Persistent block storage |
+| AWS IAM | AWS identity and permissions |
+| AWS CLI | AWS resource inspection |
+| Apache HTTP Server | Web server demonstration |
+| Git and GitHub | Version control |
+| GitHub Actions | Terraform CI validation |
+
+## Repository Structure
 
 ```text
 terraform-aws-ec2-deployment/
@@ -50,22 +122,24 @@ terraform-aws-ec2-deployment/
 └── README.md
 ```
 
-## 2. Prerequisites and Configuration
+## Prerequisites
 
-### Prerequisites
+Before deploying the infrastructure, ensure the following are available:
 
-- An AWS account
-- AWS CLI installed and configured
-- Terraform installed
-- An existing AWS VPC
-- An existing public subnet
-- An Internet Gateway attached to the VPC
-- A route table with a route to the Internet Gateway
-- An existing EC2 key pair
+- An AWS account.
+- AWS CLI installed and configured.
+- Terraform installed.
+- An existing AWS VPC.
+- An existing public subnet.
+- An Internet Gateway attached to the VPC.
+- A route table with a route to the Internet Gateway.
+- An existing EC2 key pair.
 
-**Important:** This Terraform project provisions the EC2 instance and its security group. It uses an existing VPC, subnet, and key pair. It does not create the underlying network infrastructure.
+**Infrastructure scope:** Terraform provisions the EC2 instance and its security group. The VPC, subnet, Internet Gateway, route table, and key pair must already exist.
 
-### Configuration
+## Configuration
+
+The project uses Terraform variables to make infrastructure settings configurable.
 
 | Variable | Description | Default |
 |---|---|---|
@@ -78,13 +152,15 @@ terraform-aws-ec2-deployment/
 | `root_volume_size` | Root EBS volume size in GB | `8` |
 | `project_name` | Project resource tag | `terraform-learning` |
 
-Create your configuration file:
+### Create the Configuration File
+
+Copy the example variables file:
 
 ```bash
 cp terraform.tfvars.example terraform.tfvars
 ```
 
-Update `terraform.tfvars` with your actual AWS resource IDs and SSH IP address.
+Update `terraform.tfvars` with values from your AWS environment.
 
 Example:
 
@@ -99,49 +175,53 @@ root_volume_size = 8
 project_name     = "terraform-learning"
 ```
 
-Replace the example values with valid values from your AWS account.
+Replace the example values with valid resource identifiers and configuration values.
 
-Do not commit `terraform.tfvars` or AWS credentials to GitHub.
+Do not commit `terraform.tfvars`, private keys, or AWS credentials to GitHub.
 
-## 3. Deployment and Web Server Setup
+## Terraform Deployment
 
-### Deployment
-
-Initialize Terraform:
+### 1. Initialize Terraform
 
 ```bash
 terraform init
 ```
 
-Format the Terraform configuration:
+This initializes the working directory and downloads the required provider plugins.
+
+### 2. Format the Configuration
 
 ```bash
 terraform fmt -recursive
 ```
 
-Validate the configuration:
+### 3. Validate the Configuration
 
 ```bash
 terraform validate
 ```
 
-Preview the infrastructure changes:
+### 4. Review Infrastructure Changes
 
 ```bash
 terraform plan
 ```
 
-Deploy the infrastructure:
+Review the proposed resource changes before deployment.
+
+### 5. Provision the Infrastructure
 
 ```bash
 terraform apply
 ```
 
-Review the proposed changes and confirm the deployment when prompted.
+Review the execution plan and confirm when prompted.
 
-### Terraform Outputs
+Terraform provisions the EC2 instance and security group defined in the configuration.
 
-After deployment, Terraform provides useful infrastructure information.
+## Terraform Outputs
+
+After a successful deployment, Terraform exposes infrastructure details through output values.
 
 | Output | Description |
 |---|---|
@@ -157,113 +237,169 @@ Display all outputs:
 terraform output
 ```
 
-Display a specific output:
+Retrieve a specific output:
 
 ```bash
 terraform output public_ip
 ```
 
-### Web Server Setup
+These outputs make it easier to identify the deployed instance and retrieve connection information without manually searching through the AWS console.
 
-The Terraform configuration provisions the EC2 infrastructure. Installing and configuring Apache is a separate manual step.
+## Apache Web Server Configuration
 
-Connect to the instance:
+Terraform provisions the EC2 infrastructure. Apache installation and configuration are performed separately on the instance.
+
+### 1. Connect to EC2
+
+For an Ubuntu-based AMI:
 
 ```bash
 ssh -i YOUR_KEY_FILE.pem ubuntu@YOUR_PUBLIC_IP
 ```
 
-Update the package list:
+The SSH username depends on the selected AMI.
+
+### 2. Update the Package List
 
 ```bash
 sudo apt update
 ```
 
-Install Apache:
+### 3. Install Apache
 
 ```bash
 sudo apt install apache2 -y
 ```
 
-Check Apache status:
+### 4. Verify Apache
 
 ```bash
 sudo systemctl status apache2
 ```
 
-Open the instance public IP in a browser to verify the Apache default page.
+Open the instance public IPv4 address in a browser to verify the Apache default page.
 
-## 4. Security, CI/CD, Troubleshooting and Cleanup
+The security group must allow inbound HTTP traffic on port 80.
 
-### Security Considerations
+## Security Considerations
 
-- **SSH restriction:** Port 22 is accessible only from the configured IPv4 `/32` address.
-- **IMDSv2:** Instance metadata access requires session tokens.
-- **Encrypted storage:** The EC2 root EBS volume uses encryption.
-- **HTTP access:** Port 80 is publicly accessible for the web server demonstration.
-- **Outbound traffic:** The security group allows outbound IPv4 traffic.
+### SSH Access Restriction
 
-For production deployments, review the network rules and restrict access according to your application requirements.
+SSH access is restricted to a configured IPv4 address using CIDR notation:
 
-### GitHub Actions CI
+```text
+YOUR_PUBLIC_IP/32
+```
 
-The repository includes a GitHub Actions workflow that automatically checks Terraform configuration.
+This limits SSH access to the specified source address instead of exposing port 22 to the entire internet.
 
-The workflow runs on:
+### IMDSv2 Enforcement
 
-- Pull requests targeting `main`
-- Pushes to the `main` branch
+The EC2 instance requires Instance Metadata Service Version 2.
 
-It performs these checks:
+IMDSv2 uses session-oriented metadata requests and provides an additional security control for instance metadata access.
 
-1. Terraform formatting check
-2. Terraform initialization without a backend
-3. Terraform configuration validation
+### Encrypted EBS Storage
 
-Workflow location:
+The EC2 root EBS volume is configured with encryption enabled.
+
+The root volume size is configurable through the `root_volume_size` variable.
+
+### HTTP Access
+
+Port 80 is publicly accessible for the Apache web server demonstration.
+
+### Outbound Traffic
+
+The security group permits outbound IPv4 traffic according to the Terraform configuration.
+
+For production environments, review outbound access and restrict it where application requirements allow.
+
+## GitHub Actions CI
+
+The repository includes a GitHub Actions workflow that automatically validates Terraform configuration.
+
+**Workflow location:**
 
 ```text
 .github/workflows/terraform-ci.yml
 ```
 
-This helps identify formatting and configuration issues before changes are merged.
+### Workflow Triggers
 
-### Troubleshooting
+- Pushes to the `main` branch.
+- Pull requests targeting the `main` branch.
 
-During development, SSH connectivity issues were encountered because the VPC route table referenced a detached Internet Gateway.
+### Validation Steps
+
+1. Checks Terraform formatting.
+2. Initializes Terraform without configuring a remote backend.
+3. Validates the Terraform configuration.
+
+The CI workflow helps identify formatting and configuration issues before changes are merged.
+
+It does not provision AWS resources or execute `terraform apply`.
+
+## Troubleshooting
+
+### SSH Connectivity Issues
+
+During development, SSH connectivity issues occurred because the VPC route table referenced a detached Internet Gateway.
 
 The issue was resolved by attaching the existing Internet Gateway and verifying the route table configuration.
 
-Useful troubleshooting commands:
+This highlighted the importance of checking the complete network path rather than focusing only on EC2 security group rules.
+
+### Useful Diagnostic Commands
+
+Validate Terraform configuration:
 
 ```bash
 terraform validate
+```
+
+Inspect Terraform outputs:
+
+```bash
 terraform output
+```
+
+Inspect EC2 instances:
+
+```bash
 aws ec2 describe-instances --region eu-north-1
 ```
 
-Also verify:
+### Network Troubleshooting Checklist
+
+If SSH connectivity fails, verify:
 
 - The EC2 instance is running.
 - The subnet has a route to an attached Internet Gateway.
+- The instance has a public IPv4 address.
 - The security group allows SSH from your current public IP.
 - The correct private key is being used.
-- The network ACLs allow the required traffic.
+- Network ACLs allow the required traffic.
+- The operating system firewall is not blocking SSH.
 
-### Cost Considerations
+## Cost Considerations
 
-AWS resources may incur charges while running.
+AWS resources may incur charges while they are provisioned or running.
 
-- Review EC2 instance pricing for your selected region.
-- Check EBS storage costs.
-- Stop or terminate resources when they are no longer needed.
-- Review your AWS Billing Dashboard.
+Review the following before deployment:
 
-Actual costs depend on the AWS region, instance type, storage, and usage duration.
+- EC2 instance pricing for the selected region and instance type.
+- EBS storage charges.
+- Public IPv4 address charges where applicable.
+- Any additional AWS resources used by the environment.
 
-### Cleanup
+Actual costs depend on the AWS region, instance configuration, storage, and usage duration.
 
-To remove the infrastructure created by this project:
+Review the AWS Billing Dashboard and remove resources when they are no longer required.
+
+## Cleanup
+
+To remove infrastructure managed by this Terraform configuration:
 
 ```bash
 terraform destroy
@@ -271,27 +407,41 @@ terraform destroy
 
 Review the resources Terraform plans to remove and confirm when prompted.
 
-This command removes resources managed by this Terraform configuration. It does not remove the existing VPC, subnet, Internet Gateway, route table, or key pair.
+This removes resources managed by the current Terraform configuration. It does not remove the existing VPC, subnet, Internet Gateway, route table, or EC2 key pair.
 
-### Learning Outcomes
+**Important:** Confirm that the Terraform state belongs to the intended environment before running destroy.
 
-Through this project, I practiced:
+## Implementation Summary
 
-- Infrastructure as Code with Terraform
-- AWS EC2 provisioning
-- Terraform variables and outputs
-- AWS security groups
-- EC2 IMDSv2 security
-- EBS volume encryption
-- Terraform formatting and validation
-- GitHub Actions CI automation
-- Infrastructure troubleshooting
-- Deployment documentation
+This project brings together several infrastructure engineering practices:
 
-### Author
+- Infrastructure provisioning using Terraform.
+- AWS EC2 configuration and deployment.
+- Terraform variables and outputs.
+- Security group configuration and restricted SSH access.
+- EC2 IMDSv2 enforcement.
+- Encrypted EBS root storage.
+- AWS networking and connectivity troubleshooting.
+- Apache installation and web server verification.
+- Terraform formatting and validation.
+- GitHub Actions CI automation.
+- Infrastructure cleanup and cost awareness.
+
+## Potential Enhancements
+
+- Create the VPC and subnet through Terraform.
+- Add remote Terraform state management with locking.
+- Introduce separate development and production environments.
+- Configure Apache automatically through EC2 user data.
+- Add HTTPS using a trusted TLS certificate.
+- Integrate AWS Systems Manager for instance administration.
+- Add monitoring and alerting through Amazon CloudWatch.
+- Extend CI with security scanning and Terraform plan review.
+
+## Author
 
 **Umar Arshad**
 
-GitHub: https://github.com/umararshad0
+GitHub: [umararshad0](https://github.com/umararshad0)
 
-Repository: https://github.com/umararshad0/terraform-aws-ec2-deployment
+Repository: [terraform-aws-ec2-deployment](https://github.com/umararshad0/terraform-aws-ec2-deployment)
