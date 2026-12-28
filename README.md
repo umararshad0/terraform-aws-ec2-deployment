@@ -69,6 +69,7 @@ The subnet must have a route to an attached Internet Gateway to support public i
 
 - SSH access restricted to a specific IPv4 address using `/32`.
 - HTTP access through port 80.
+- HTTPS access through port 443.
 - Configurable security group rules.
 - Outbound IPv4 traffic permitted by the configured security group.
 
