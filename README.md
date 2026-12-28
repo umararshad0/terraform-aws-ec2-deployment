@@ -73,6 +73,8 @@ The subnet must have a route to an attached Internet Gateway to support public i
 - Configurable security group rules.
 - Outbound IPv4 traffic permitted by the configured security group.
 
+Allowing inbound traffic on port 443 does not configure a TLS listener or install a certificate on the instance. Configure the web server with TLS and a valid certificate before serving HTTPS traffic.
+
 ### EC2 Security
 
 - IMDSv2 enforced for instance metadata access.
