@@ -150,6 +150,7 @@ The project uses Terraform variables to make infrastructure settings configurabl
 | `key_name` | Existing EC2 key pair name | Required |
 | `instance_type` | EC2 instance type | `t3.micro` |
 | `root_volume_size` | Root EBS volume size in GB | `8` |
+| `root_volume_kms_key_arn` | Optional customer managed KMS key ARN for the root volume | `null` |
 | `project_name` | Project resource tag | `terraform-learning` |
 
 ### Create the Configuration File
