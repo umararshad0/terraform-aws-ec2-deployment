@@ -63,3 +63,9 @@ variable "project_name" {
   type        = string
   default     = "terraform-learning"
 }
+
+variable "root_volume_kms_key_arn" {
+  description = "Customer managed KMS key ARN for the root EBS volume. Null uses the account's default EBS key."
+  type        = string
+  default     = null
+}
