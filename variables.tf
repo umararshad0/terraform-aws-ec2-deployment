@@ -68,4 +68,9 @@ variable "root_volume_kms_key_arn" {
   description = "Customer managed KMS key ARN for the root EBS volume. Null uses the account's default EBS key."
   type        = string
   default     = null
+
+  validation {
+    condition     = var.root_volume_kms_key_arn == null ? true : can(regex("^arn:aws[a-z-]*:kms:[a-z0-9-]+:[0-9]{12}:key/.+$", var.root_volume_kms_key_arn))
+    error_message = "Provide a KMS key ARN, or leave the value null."
+  }
 }
