@@ -150,6 +150,7 @@ The project uses Terraform variables to make infrastructure settings configurabl
 | `key_name` | Existing EC2 key pair name | Required |
 | `instance_type` | EC2 instance type | `t3.micro` |
 | `root_volume_size` | Root EBS volume size in GB | `8` |
+| `root_volume_kms_key_arn` | Optional customer managed KMS key ARN for the root volume | `null` |
 | `project_name` | Project resource tag | `terraform-learning` |
 
 ### Create the Configuration File
@@ -302,6 +303,8 @@ IMDSv2 uses session-oriented metadata requests and provides an additional securi
 ### Encrypted EBS Storage
 
 The EC2 root EBS volume is configured with encryption enabled.
+
+To use a customer managed key, set `root_volume_kms_key_arn` to a key in the same region. The key policy must allow EC2 to use it for EBS. Changing the key on an existing deployment replaces the instance, so back up its data and review `terraform plan` first.
 
 The root volume size is configurable through the `root_volume_size` variable.
 

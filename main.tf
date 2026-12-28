@@ -65,6 +65,7 @@ resource "aws_instance" "web" {
     volume_size = var.root_volume_size
     volume_type = "gp3"
     encrypted   = true
+    kms_key_id  = var.root_volume_kms_key_arn
   }
 
   tags = {
